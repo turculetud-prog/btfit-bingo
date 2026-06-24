@@ -107,7 +107,7 @@
 <div class="wrap">
   <div class="status" id="status">
     <span id="count"><b>0</b>/16 valide</span>
-    <div class="line" id="lineMsg">Completează toate cele 16 căsuțe cu nume + prenume diferite.</div>
+    <div class="line" id="lineMsg">Completează toate cele 16 căsuțe cu nume diferite.</div>
   </div>
   <div class="grid" id="grid"></div>
   <div class="reset"><button onclick="resetGrid()">↺ Șterge tot</button></div>
@@ -158,12 +158,12 @@
   function cellState(i){
     var val=(state.cells[i]||'').trim();
     if(!val) return 'empty';
-    if(!validName(val)) return 'invalid';
+    if(val.length<2) return 'invalid'; // pentru căsuțe e suficient un nume (nu cer prenume)
     if(norm(val)===norm(playerName)) return 'self';
     for(var j=0;j<16;j++){ if(j!==i){ var o=(state.cells[j]||'').trim(); if(o && norm(o)===norm(val)) return 'dup'; } }
     return 'ok';
   }
-  var ERR={ invalid:'nume + prenume', self:'nu te poți pune pe tine', dup:'nume deja folosit' };
+  var ERR={ invalid:'prea scurt', self:'nu te poți pune pe tine', dup:'nume deja folosit' };
 
   function render(){
     var grid=document.getElementById('grid'); grid.innerHTML='';
@@ -172,7 +172,7 @@
       var cell=document.createElement('div');
       cell.className='cell'+(st==='ok'?' ok':(st==='empty'?'':' bad'));
       var qd=document.createElement('div'); qd.className='q'; qd.textContent=q;
-      var inp=document.createElement('input'); inp.type='text'; inp.placeholder='+ nume prenume';
+      var inp=document.createElement('input'); inp.type='text'; inp.placeholder='+ nume';
       inp.value=state.cells[i]||''; inp.setAttribute('autocomplete','off'); inp.setAttribute('autocapitalize','words');
       var er=document.createElement('div'); er.className='err'; er.textContent=(st!=='ok'&&st!=='empty')?(ERR[st]||''):'';
       inp.oninput=function(){ state.cells[i]=inp.value; saveState(state); refreshCell(i,cell,er); updateStatus(); };
@@ -198,7 +198,7 @@
     document.getElementById('count').innerHTML='<b>'+n+'</b>/16 valide';
     document.getElementById('barInfo').textContent=n+'/16';
     var st=document.getElementById('status');
-    document.getElementById('lineMsg').textContent= full ? '🎉 Grilă completă! Apasă „Trimite grila".' : 'Completează toate cele 16 căsuțe cu nume + prenume diferite.';
+    document.getElementById('lineMsg').textContent= full ? '🎉 Grilă completă! Apasă „Trimite grila".' : 'Completează toate cele 16 căsuțe cu nume diferite.';
     st.className='status'+(full?' win':'');
     var btn=document.getElementById('submitBtn');
     if(full && !state.submitted){ btn.disabled=false; btn.className='ready'; btn.textContent='Trimite grila'; }
